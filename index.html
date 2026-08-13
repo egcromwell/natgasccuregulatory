@@ -17,6 +17,7 @@
   --capture:#2f6f8a;
   --yes:#3f7d3a;
   --conditional:#c9a227;
+  --conditional2:#d97a2b;
   --no:#b8342a;
   --none:#7a7565;
 }
@@ -52,7 +53,7 @@ h1 em{font-style:italic;color:var(--gas);}
 
 .summary-row{
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:repeat(5,1fr);
   gap:1px;
   background:var(--line);
   border:1px solid var(--line);
@@ -75,7 +76,8 @@ h1 em{font-style:italic;color:var(--gas);}
   display:block;
 }
 .summary-cell.yes .summary-num{color:var(--yes);}
-.summary-cell.maybe .summary-num{color:var(--conditional);}
+.summary-cell.maybe-interp .summary-num{color:var(--conditional);}
+.summary-cell.maybe-change .summary-num{color:var(--conditional2);}
 .summary-cell.no .summary-num{color:var(--no);}
 .summary-cell.none .summary-num{color:var(--none);}
 .summary-label{
@@ -135,7 +137,8 @@ h1 em{font-style:italic;color:var(--gas);}
 .us-map .state-shape{fill:var(--paper);stroke:var(--ink-soft);stroke-width:1;}
 #statesLayer path{fill:var(--paper);stroke:var(--ink-soft);stroke-width:1;}
 #statesLayer path.st-yes{fill:var(--yes);}
-#statesLayer path.st-maybe{fill:var(--conditional);}
+#statesLayer path.st-maybe-interp{fill:var(--conditional);}
+#statesLayer path.st-maybe-change{fill:var(--conditional2);}
 #statesLayer path.st-no{fill:var(--no);}
 #statesLayer path.st-none{fill:var(--none);}
 #statesLayer path{fill-opacity:.72;}
@@ -188,8 +191,10 @@ h1 em{font-style:italic;color:var(--gas);}
 .status-badge .dot{width:6px;height:6px;border-radius:50%;display:inline-block;}
 .badge-yes{color:var(--yes);border-color:var(--yes);}
 .badge-yes .dot{background:var(--yes);}
-.badge-maybe{color:var(--conditional);border-color:var(--conditional);}
-.badge-maybe .dot{background:var(--conditional);}
+.badge-maybe-interp{color:var(--conditional);border-color:var(--conditional);}
+.badge-maybe-interp .dot{background:var(--conditional);}
+.badge-maybe-change{color:var(--conditional2);border-color:var(--conditional2);}
+.badge-maybe-change .dot{background:var(--conditional2);}
 .badge-no{color:var(--no);border-color:var(--no);}
 .badge-no .dot{background:var(--no);}
 .badge-none{color:var(--none);border-color:var(--none);}
@@ -273,9 +278,13 @@ footer{
       <span class="summary-num">4</span>
       <span class="summary-label">Yes</span>
     </div>
-    <div class="summary-cell maybe" data-filter="maybe">
-      <span class="summary-num">5</span>
-      <span class="summary-label">Maybe</span>
+    <div class="summary-cell maybe-interp" data-filter="maybe-interp">
+      <span class="summary-num">3</span>
+      <span class="summary-label">Maybe &mdash; Interpretation</span>
+    </div>
+    <div class="summary-cell maybe-change" data-filter="maybe-change">
+      <span class="summary-num">2</span>
+      <span class="summary-label">Maybe &mdash; Statute Change</span>
     </div>
     <div class="summary-cell no" data-filter="no">
       <span class="summary-num">6</span>
@@ -491,7 +500,7 @@ footer{
   </div>
 
   <div class="method-note">
-    <strong>Read this before the state entries:</strong> this tracker is scoped narrowly to natural gas <em>fuel cells</em> &mdash; an electrochemical technology, not a combustion turbine &mdash; paired with carbon capture. Several states (Ohio, Pennsylvania) already treat any fuel cell as a qualifying resource regardless of fuel source or capture rate, which changes the economics of adding CCS in a different way than in states where capture itself is the qualifying act (Michigan, Wyoming). The gray &ldquo;No Program&rdquo; tier is a distinct category from red &ldquo;No&rdquo; &mdash; those states have neither a renewable/clean electricity standard nor any identified state-level CCS legal framework (pore-space law, Class VI primacy activity, tax incentive, etc.) at all, versus &ldquo;No&rdquo; states which have real policy infrastructure that simply doesn't reach gas+CCS. Click a state to expand its full entry.
+    <strong>Read this before the state entries:</strong> this tracker is scoped narrowly to natural gas <em>fuel cells</em> &mdash; an electrochemical technology, not a combustion turbine &mdash; paired with carbon capture. Several states (Ohio, Pennsylvania) already treat any fuel cell as a qualifying resource regardless of fuel source or capture rate, which changes the economics of adding CCS in a different way than in states where capture itself is the qualifying act (Michigan, Wyoming). The &ldquo;Maybe&rdquo; tier is split in two: <strong>Interpretation</strong> (gold) means existing statutory or regulatory language is arguably broad enough to cover a gas fuel cell + CCS project today, untested but not blocked &mdash; California, New Mexico, and Ohio fall here. <strong>Statute Change Needed</strong> (orange) means the current framework is written narrowly enough (coal-specific, or simply silent) that a legislative or regulatory amendment would be required &mdash; Wyoming and Minnesota fall here. The gray &ldquo;No Program&rdquo; tier is a distinct category from red &ldquo;No&rdquo; &mdash; those states have neither a renewable/clean electricity standard nor any identified state-level CCS legal framework (pore-space law, Class VI primacy activity, tax incentive, etc.) at all, versus &ldquo;No&rdquo; states which have real policy infrastructure that simply doesn't reach gas+CCS. Click a state to expand its full entry.
   </div>
 
   <div class="state-list" id="stateList"></div>
@@ -576,7 +585,7 @@ const DATA = [
    {name:"Utah Code &sect;54-17-601 &amp; -602, Energy Resource Procurement Act (current text)", url:"https://law.justia.com/codes/utah/title-54/chapter-17/part-6/section-601/"}
  ]},
 
-{st:"Wyoming", ab:"WY", status:"maybe", statusLabel:"Maybe",
+{st:"Wyoming", ab:"WY", status:"maybe-change", statusLabel:"Maybe \u2014 Statute Change Needed",
  mechanism:"Reliable and Dispatchable Low-Carbon Energy Standard, Wyo. Stat. &sect;37-18-101 &amp; -102 (HB 200 of 2020, 20LSO-0491).",
  pathway:"\"'Low-carbon' means electricity that is generated while using carbon capture, utilization and storage technology that captures not less than eighteen thousand seven hundred fifty (18,750) metric tons of carbon dioxide during one (1) calendar year and that has a capture design capacity of not less than seventy-five percent (75%) of the baseline carbon dioxide production of the generation unit as specified in 26 U.S.C. &sect;45Q(e)(2).\"",
  implication:"Wyoming defines low-carbon electricity as generation using CCUS technology with a capture design capacity of at least 75% of baseline CO&#8322; emissions. Unlike traditional RPS programs built around renewable fuel sources, Wyoming's framework focuses on emissions performance and dispatchable generation &mdash; a structurally different, and more accommodating, kind of test. The current standard is targeted at coal-fired generation specifically, but the underlying policy principle is that any fossil generation can qualify as &ldquo;low-carbon&rdquo; if enough CO&#8322; is captured, which is a real (if untested) opening for gas fuel cells.",
@@ -587,7 +596,7 @@ const DATA = [
    {name:"Wyoming Energy Authority &mdash; CCUS portfolio", url:"https://wyoenergy.org/portfolio/carbon-capture-utilization-storage-ccus/"}
  ]},
 
-{st:"California", ab:"CA", status:"maybe", statusLabel:"Maybe",
+{st:"California", ab:"CA", status:"maybe-interp", statusLabel:"Maybe \u2014 Interpretation",
  mechanism:"California Renewables Portfolio Standard (RPS) and SB 100 Clean Energy Program.",
  pathway:"California's RPS is focused on eligible renewable resources, while SB 100 requires 100% of retail electricity sales to be supplied by renewable and other zero-carbon resources by 2045.",
  implication:"NGCC/NGFC + CCUS is not currently an eligible resource under California's RPS and cannot generate Renewable Energy Credits (RECs) there. But California's broader carbon-neutrality framework recognizes the potential role of carbon capture, carbon removal, and other zero-carbon technologies in reaching statewide climate goals and maintaining grid reliability within the SB 100 Clean Energy Program &mdash; a technology-neutral opening that a high-capture project could plausibly argue into, even without a codified eligible-resource listing.",
@@ -597,7 +606,7 @@ const DATA = [
    {name:"CARB &mdash; Carbon Sequestration, Capture, Removal, Utilization and Storage (CCRUS) program", url:"https://ww2.arb.ca.gov/our-work/programs/carbon-sequestration-carbon-capture-removal-utilization-and-storage"}
  ]},
 
-{st:"New Mexico", ab:"NM", status:"maybe", statusLabel:"Maybe",
+{st:"New Mexico", ab:"NM", status:"maybe-interp", statusLabel:"Maybe \u2014 Interpretation",
  mechanism:"New Mexico Renewable Portfolio Standard and Energy Transition Act (2019), which additionally requires the state to reach a zero-carbon resource standard by 2045 for investor-owned utilities and 2050 for public power entities.",
  pathway:"Only fuel cells &ldquo;that are not fossil fueled&rdquo; are eligible under the NM RPS itself. A &ldquo;zero carbon resource&rdquo; is separately defined to include an &ldquo;electricity generation resource that emits no carbon dioxide into the atmosphere, or that reduces methane emitted into the atmosphere in an amount equal to no less than one-tenth of the tons of carbon dioxide emitted into the atmosphere, as a result of electricity production&rdquo; &mdash; that latter clause is a real challenge to interpret actionably.",
  implication:"A project could potentially argue that a high-capture natural gas fuel cell contributes to the state's carbon-free objective even though it doesn't satisfy the zero-carbon definition outright &mdash; a plausible-but-untested theory rather than a clear statutory grant.",
@@ -607,7 +616,7 @@ const DATA = [
    {name:"NM Public Regulation Commission &mdash; Renewable Energy", url:"https://www.prc.nm.gov/utilities/renewable-energy/"}
  ]},
 
-{st:"Ohio", ab:"OH", status:"maybe", statusLabel:"Maybe",
+{st:"Ohio", ab:"OH", status:"maybe-interp", statusLabel:"Maybe \u2014 Interpretation",
  mechanism:"Ohio Renewable Energy Portfolio Standard (AEPS), Tier I / Tier II.",
  pathway:"Natural gas fuel cells are a Tier I &ldquo;Renewable Energy Resource&rdquo;: \"Any fuel cell used in the generation of electricity, including, but not limited to, a proton exchange membrane fuel cell, phosphoric acid fuel cell, molten carbonate fuel cell, or solid oxide fuel cell.\" Separately, &ldquo;clean coal technology&rdquo; &mdash; defined to include &ldquo;the design capability to control or prevent the emission of carbon dioxide&rdquo; &mdash; is a Tier II &ldquo;advanced energy resource&rdquo; under statute.",
  implication:"Ohio's clean energy policy goals have been considerably scaled back over the years and are now capped at just 8.5% of electricity sold in the state, with no scheduled increases. Load growth will require some incremental MWh to keep meeting even that minimum threshold, but it's unlikely a state that isn't raising its portfolio requirements would carve out a special incentive for carbon-capture fuel cells when plain natural gas fuel cells already qualify for its RPS without any capture at all.",
@@ -618,7 +627,7 @@ const DATA = [
    {name:"Model Climate Laws Initiative &mdash; Ohio's Alternative Energy Portfolio Standard", url:"https://modelclimatelaws.org/resources/ohios-alternative-energy-portfolio-standard/"}
  ]},
 
-{st:"Minnesota", ab:"MN", status:"maybe", statusLabel:"Maybe",
+{st:"Minnesota", ab:"MN", status:"maybe-change", statusLabel:"Maybe \u2014 Statute Change Needed",
  mechanism:"Minnesota Eligible Energy Technology Standard (EETS, formerly the Renewable Energy Standard) and the separate Minnesota Carbon-Free Standard (CFS).",
  pathway:"The Minnesota PUC has been developing a framework to determine how technologies are evaluated under the CFS, including lifecycle-emissions analysis and &ldquo;partial compliance&rdquo; concepts for facilities that are only partly carbon-free.",
  implication:"Minnesota does not provide a fuel-cell-specific clean energy credit today. Natural gas fuel cells, with or without carbon capture, are not expressly eligible under the state's EETS. Future recognition may be possible through the Carbon-Free Standard's still-developing lifecycle-emissions framework, but project eligibility and value attribution for carbon capture remain genuinely uncertain rather than merely unconfirmed.",
@@ -737,11 +746,15 @@ const DATA = [
 ];
 
 const listEl = document.getElementById('stateList');
-const order = {yes:0, maybe:1, no:2, none:3};
+const order = {yes:0, 'maybe-interp':1, 'maybe-change':2, no:3, none:4};
 const sorted = [...DATA].sort((a,b)=> order[a.status]-order[b.status] || a.st.localeCompare(b.st));
 
 function badgeClass(status){
-  return status==='yes' ? 'badge-yes' : status==='maybe' ? 'badge-maybe' : status==='no' ? 'badge-no' : 'badge-none';
+  if(status==='yes') return 'badge-yes';
+  if(status==='maybe-interp') return 'badge-maybe-interp';
+  if(status==='maybe-change') return 'badge-maybe-change';
+  if(status==='no') return 'badge-no';
+  return 'badge-none';
 }
 
 sorted.forEach(d=>{
@@ -787,7 +800,12 @@ sorted.forEach(d=>{
 DATA.forEach(d=>{
   const statePath = document.getElementById(d.ab);
   if(statePath){
-    const cls = d.status==='yes' ? 'st-yes' : d.status==='maybe' ? 'st-maybe' : d.status==='no' ? 'st-no' : 'st-none';
+    let cls;
+    if(d.status==='yes') cls = 'st-yes';
+    else if(d.status==='maybe-interp') cls = 'st-maybe-interp';
+    else if(d.status==='maybe-change') cls = 'st-maybe-change';
+    else if(d.status==='no') cls = 'st-no';
+    else cls = 'st-none';
     statePath.classList.add(cls);
     statePath.style.cursor = 'pointer';
     const titleEl = document.createElementNS('http://www.w3.org/2000/svg','title');
